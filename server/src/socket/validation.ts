@@ -392,6 +392,7 @@ export function parseCreateGame(value: unknown): CreateGameRequest | undefined {
     Exclude<keyof GameOptions, 'password' | 'isPrivate'>
   > = [
     'finalScoringEnabled',
+    'farmersEnabled',
     'innsAndCathedralsEnabled',
     'riverEnabled',
     'princessAndDragonEnabled',

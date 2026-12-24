@@ -15,6 +15,8 @@ import { buildFieldComponents, type FieldComponent } from './fieldComponents'
 import { NEIGHBOR_SIDES, neighborCoordinates } from './gameGeometry'
 import { sideOfFieldPort } from '../data/fieldTopology'
 import {
+  calcCityScore,
+  calcRoadScore,
   CENTRAL_OBJECT_NAMES,
   countCenterObjectPoints,
   describeCentralObjectPoints,
@@ -25,11 +27,16 @@ import {
   ObjectTypes,
   TileSideType,
   type BaseObject,
+  type CompletedObjects,
+  type FairyState,
   type FieldFollower,
+  type GameRules,
   type PlayerId,
   type ScoreDetailLine,
   type ScoreDetails,
   type ScoreForObject,
+  type Scores,
+  type TemporaryObjects,
   type TilePlacesStats,
 } from './types'
 
@@ -377,4 +384,137 @@ function countFollowerWeight(followers: FieldFollower[]): Map<string, number> {
     weightByPlayer.set(key, (weightByPlayer.get(key) ?? 0) + weight)
   }
   return weightByPlayer
+}
+
+/**
+ * Источник данных для проекции финальных очков: только чтение, без методов
+ * доски и без изменения живого состояния партии.
+ */
+export interface ProjectionState {
+  tilePlacesStats: TilePlacesStats
+  temporaryObjects: TemporaryObjects
+  completedObjects: CompletedObjects
+  fieldFollowers: FieldFollower[]
+  fairy?: FairyState
+  rules: GameRules
+}
+
+/** Прибавляет очки источника к целевой записи по игрокам. */
+function addPlayerPoints(
+  target: Record<PlayerId, number>,
+  source: Partial<Record<PlayerId, number>>
+): void {
+  for (const [playerId, points] of Object.entries(source ?? {})) {
+    const value = typeof points === 'number' ? points : 0
+    if (value > 0) {
+      target[playerId] = (target[playerId] ?? 0) + value
+    }
+  }
+}
+
+/**
+ * Считает дополнительные очки, которые каждый игрок получит при завершении
+ * партии: за поля и крестьян — всегда, за незавершённые дороги, города,
+ * монастыри, сады и оставшихся аббатов — только если включён финальный
+ * подсчёт. Не меняет состояние партии: расчёт ведётся по отдельному
+ * черновику счёта, а результат возвращается отдельной записью.
+ */
+export function computeProjectedFinalScores(
+  state: ProjectionState,
+  finalScoringEnabled: boolean,
+  farmersEnabled: boolean
+): Record<PlayerId, number> {
+  const projected: Record<PlayerId, number> = {}
+  const innsAndCathedralsEnabled = state.rules.expansions.innsAndCathedrals
+
+  if (finalScoringEnabled) {
+    for (const road of state.temporaryObjects.roads) {
+      const scratch: Scores = {}
+      const score = calcRoadScore(
+        state.tilePlacesStats,
+        road,
+        scratch,
+        false,
+        innsAndCathedralsEnabled,
+        innsAndCathedralsEnabled
+      )
+      applyFairyBonus(state.fairy, road.followers, score, scratch)
+      addPlayerPoints(projected, score.players)
+    }
+
+    for (const city of state.temporaryObjects.cities) {
+      const scratch: Scores = {}
+      const score = calcCityScore(
+        state.tilePlacesStats,
+        city,
+        scratch,
+        false,
+        innsAndCathedralsEnabled,
+        innsAndCathedralsEnabled
+      )
+      applyFairyBonus(state.fairy, city.followers, score, scratch)
+      addPlayerPoints(projected, score.players)
+    }
+
+    for (const object of [
+      ...state.temporaryObjects.monasteries,
+      ...state.temporaryObjects.gardens,
+    ]) {
+      const scratch: Scores = {}
+      const points = countCenterObjectPoints(state.tilePlacesStats, object)
+      const score = distributeScore(points, object.followers, scratch)
+      applyFairyBonus(state.fairy, object.followers, score, scratch)
+      addPlayerPoints(projected, score.players)
+    }
+
+    // Аббаты на уже завершённых монастырях и садах получают очки в финале.
+    for (const object of [
+      ...state.completedObjects.monasteries,
+      ...state.completedObjects.gardens,
+    ]) {
+      const abbots = object.followers.filter((follower) => follower.isAbbot)
+      if (!abbots.length) continue
+      const scratch: Scores = {}
+      const points = countCenterObjectPoints(state.tilePlacesStats, object)
+      const score = distributeScore(points, abbots, scratch)
+      applyFairyBonus(state.fairy, abbots, score, scratch)
+      addPlayerPoints(projected, score.players)
+    }
+  }
+
+  // Крестьяне подсчитываются в конце партии только если включена опция
+  // «Крестьяне»; иначе поля не дают очков.
+  if (farmersEnabled) {
+    const fieldFollowers = state.fieldFollowers ?? []
+    if (fieldFollowers.length) {
+      const components = buildFieldComponents(state.tilePlacesStats)
+      const cityIndex = cityPointIndex(state.completedObjects.cities)
+      const nodeToComponent = indexFieldComponents(components)
+      const followersByComponent = groupFollowersByComponent(
+        fieldFollowers,
+        nodeToComponent
+      )
+      const pointsPerCity = 3
+      for (const [componentId, followers] of followersByComponent) {
+        const component = components.find((c) => c.id === componentId)
+        if (!component) continue
+        const cityIds = collectAdjacentCityIds(
+          state.tilePlacesStats,
+          cityIndex,
+          component
+        )
+        if (!cityIds.size) continue
+        const weightByPlayer = countFollowerWeight(followers)
+        const maxWeight = Math.max(...weightByPlayer.values())
+        const pointsPerLeader = pointsPerCity * cityIds.size
+        for (const [playerId, weight] of weightByPlayer) {
+          if (weight === maxWeight) {
+            projected[playerId] = (projected[playerId] ?? 0) + pointsPerLeader
+          }
+        }
+      }
+    }
+  }
+
+  return projected
 }

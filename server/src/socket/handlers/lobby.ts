@@ -32,6 +32,7 @@ const LOBBY_OPTION_ERRORS: Record<
   string
 > = {
   finalScoringEnabled: LobbyErrors.InvalidFinalScoringOption,
+  farmersEnabled: LobbyErrors.InvalidFarmersOption,
   innsAndCathedralsEnabled: LobbyErrors.InvalidInnsAndCathedralsOption,
   riverEnabled: LobbyErrors.InvalidRiverOption,
   princessAndDragonEnabled: LobbyErrors.InvalidPrincessAndDragonOption,

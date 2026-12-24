@@ -36,6 +36,8 @@ export interface GameSummary {
   rules: GameRules
   /** Финальный подсчёт очков включён: в правилах его больше нет. */
   finalScoringEnabled: boolean
+  /** Учёт крестьян включён: в правилах его больше нет. */
+  farmersEnabled: boolean
 }
 
 /**
@@ -57,6 +59,7 @@ export type GameSummarySource = Partial<
     | 'lastUpdate'
     | 'rules'
     | 'finalScoringEnabled'
+    | 'farmersEnabled'
   >
 > & { id?: string }
 
@@ -74,6 +77,7 @@ export function toGameSummary(game: GameSummarySource): GameSummary {
     lastUpdate: game.lastUpdate ?? 0,
     rules: game.rules ?? structuredClone(DEFAULT_GAME_RULES),
     finalScoringEnabled: game.finalScoringEnabled ?? false,
+    farmersEnabled: game.farmersEnabled ?? true,
   }
 }
 

@@ -500,6 +500,7 @@ const playAgain = async () => {
   if (!confirmLeaveActiveGame()) return
   const rules = gameState.value.rules
   const finalScoringEnabled = gameState.value.finalScoringEnabled ?? false
+  const farmersEnabled = gameState.value.farmersEnabled ?? true
 
   const left = await runPending(pendingActionKeys.leaveGame(), async () => {
     try {
@@ -518,6 +519,7 @@ const playAgain = async () => {
 
   await createGame({
     finalScoringEnabled,
+    farmersEnabled,
     innsAndCathedralsEnabled: rules?.expansions?.innsAndCathedrals ?? false,
     riverEnabled: rules?.expansions?.river ?? false,
     princessAndDragonEnabled: rules?.expansions?.princessAndDragon ?? false,

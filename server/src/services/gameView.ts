@@ -12,9 +12,11 @@ import type { GameManager } from '../modules/GameManager'
 import type {
   AbbotRecallInfo,
   FollowerType,
+  PlayerId,
   PlayerView,
 } from '../modules/types'
 import { buildFieldComponents } from '../modules/fieldComponents'
+import { computeProjectedFinalScores } from '../modules/finalScoring'
 import type { FieldComponent } from '../modules/fieldComponents'
 import { toPlayerView } from './playerView'
 
@@ -41,6 +43,9 @@ export interface GameData {
   abbotRecall: AbbotRecallInfo | null
   gameIsEnded: boolean
   finalScoringEnabled: boolean
+  farmersEnabled: boolean
+  /** Дополнительные очки, которые каждый игрок получит при завершении партии. */
+  projectedFinalScores: Record<PlayerId, number>
   rules: IGameState['rules']
   moveCounter: number
   id: string | undefined
@@ -111,6 +116,14 @@ export function formatGameData(
     abbotRecall: game.getAbbotRecallInfo(),
     gameIsEnded: game.gameIsEnded,
     finalScoringEnabled: game.finalScoringEnabled,
+    farmersEnabled: game.farmersEnabled,
+    projectedFinalScores: game.gameIsEnded
+      ? {}
+      : computeProjectedFinalScores(
+          game,
+          game.finalScoringEnabled,
+          game.farmersEnabled
+        ),
     rules: game.rules,
     moveCounter: game.moveCounter,
     id: game.id,

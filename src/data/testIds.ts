@@ -12,6 +12,7 @@ export const TEST_IDS = {
   lobbyGoogleLogin: 'lobby-google-login',
   createGameModalTitle: 'create-game-modal-title',
   createGameFinalScoring: 'create-game-final-scoring',
+  createGameFarmers: 'create-game-farmers',
   createGamePrincessDragon: 'create-game-princess-dragon',
   createGameSubmit: 'create-game-submit',
   playerSlotCheckbox: 'player-slot-checkbox',

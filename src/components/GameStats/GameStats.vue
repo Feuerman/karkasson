@@ -14,6 +14,25 @@
     />
 
     <div v-show="!collapsed">
+      <div
+        v-if="
+          !gameBoard.gameIsEnded &&
+          gameBoard.gameIsStarted &&
+          (gameBoard.farmersEnabled || gameBoard.finalScoringEnabled)
+        "
+        class="px-2 py-1"
+      >
+        <label
+          class="flex items-center gap-1 text-caption cursor-pointer select-none"
+        >
+          <input
+            v-model="showFinalProjection"
+            type="checkbox"
+            class="form-checkbox shrink-0"
+          />
+          <span>{{ t('stats_show_final_projection') }}</span>
+        </label>
+      </div>
       <div class="divide-y divide-border/70 px-2 py-1">
         <GameStatsPlayerRow
           v-for="row in playerRows"
@@ -23,6 +42,7 @@
           :score-changed="row.scoreChanged"
           :turn-score="row.turnScore"
           :score-breakdown-title="row.scoreBreakdownTitle"
+          :show-projection="showFinalProjection"
         />
       </div>
 
@@ -84,6 +104,13 @@ const props = defineProps<{
 const { collapsed, toggle } = usePanelCollapse('player-stats', {
   autoCollapseOnNarrow: true,
 })
+
+/** Прогноз финального счёта: показывается только по запросу игрока (через галочку). */
+const showFinalProjection = ref(false)
+
+const projectedFinalScores = computed(
+  () => props.gameBoard.projectedFinalScores ?? {}
+)
 
 /**
  * Победителя считает сервер и присылает списком лидеров. Клиент только
@@ -321,6 +348,7 @@ interface GameStatsRow extends RankedPlayer {
   scoreChanged: boolean
   turnScore: number
   scoreBreakdownTitle: string
+  projectedScore: number
 }
 
 const playerRows = computed<GameStatsRow[]>(() =>
@@ -335,6 +363,7 @@ const playerRows = computed<GameStatsRow[]>(() =>
       scoreChanged: hasScoreChanged(entry.player.id),
       turnScore: turnScore(entry.player.id),
       scoreBreakdownTitle: scoreBreakdownTitle(entry.player.id),
+      projectedScore: projectedFinalScores.value[entry.player.id] ?? 0,
     }
   })
 )

@@ -17,6 +17,12 @@
           :description="t('lobby_final_scoring_description')"
           :test-id="TEST_IDS.createGameFinalScoring"
         />
+        <OptionToggle
+          v-model="farmersEnabled"
+          :label="t('lobby_farmers')"
+          :description="t('lobby_farmers_description')"
+          :test-id="TEST_IDS.createGameFarmers"
+        />
 
         <div class="border-t border-secondary-dark/30" />
 
@@ -124,6 +130,7 @@ const emit = defineEmits<{
 }>()
 
 const finalScoringEnabled = ref(false)
+const farmersEnabled = ref(true)
 const innsAndCathedralsEnabled = ref(false)
 const riverEnabled = ref(false)
 const princessAndDragonEnabled = ref(false)
@@ -135,6 +142,7 @@ const close = () => emit('update:open', false)
 const create = () => {
   emit('create', {
     finalScoringEnabled: finalScoringEnabled.value,
+    farmersEnabled: farmersEnabled.value,
     innsAndCathedralsEnabled: innsAndCathedralsEnabled.value,
     riverEnabled: riverEnabled.value,
     princessAndDragonEnabled: princessAndDragonEnabled.value,
