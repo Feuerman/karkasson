@@ -91,6 +91,20 @@
         {{ entry.score }}
       </span>
       <span
+        v-if="
+          showProjection &&
+          !gameBoard.gameIsEnded &&
+          (entry.projectedScore ?? 0) > 0
+        "
+        class="text-caption text-text-muted tabular-nums"
+      >
+        {{
+          t('stats_final_projection', {
+            score: entry.score + (entry.projectedScore ?? 0),
+          })
+        }}
+      </span>
+      <span
         v-if="turnScore > 0"
         :data-testid="TEST_IDS.gameStatsTurnScore"
         :title="t('stats_turn_score', { score: turnScore })"
@@ -113,16 +127,18 @@ import { playerBackgroundColorClass } from '@/utils/colors'
 
 const props = withDefaults(
   defineProps<{
-    entry: RankedPlayer
+    entry: RankedPlayer & { projectedScore?: number }
     gameBoard: IGameBoard
     scoreChanged?: boolean
     turnScore?: number
     scoreBreakdownTitle?: string
+    showProjection?: boolean
   }>(),
   {
     scoreChanged: false,
     turnScore: 0,
     scoreBreakdownTitle: undefined,
+    showProjection: false,
   }
 )
 

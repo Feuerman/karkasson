@@ -111,6 +111,7 @@ export interface GameServiceOptions {
 
 export interface CreateGameOptions {
   finalScoringEnabled?: boolean
+  farmersEnabled?: boolean
   innsAndCathedralsEnabled?: boolean
   riverEnabled?: boolean
   princessAndDragonEnabled?: boolean
@@ -694,6 +695,7 @@ export class GameService implements IGameService {
       SocketEvents.CreateGame,
       {
         finalScoringEnabled: options.finalScoringEnabled,
+        farmersEnabled: options.farmersEnabled,
         innsAndCathedralsEnabled: options.innsAndCathedralsEnabled,
         riverEnabled: options.riverEnabled,
         princessAndDragonEnabled: options.princessAndDragonEnabled,

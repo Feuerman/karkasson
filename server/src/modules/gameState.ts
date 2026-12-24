@@ -46,6 +46,7 @@ export interface IGameState {
   gameIsStarted: boolean
   gameIsEnded: boolean
   finalScoringEnabled: boolean
+  farmersEnabled: boolean
   rules: GameRules
   tilesList: Tile[]
   currentTile: GridTile | null
@@ -104,6 +105,7 @@ export const SERIALIZED_GAME_FIELDS = [
   'gameIsStarted',
   'gameIsEnded',
   'finalScoringEnabled',
+  'farmersEnabled',
   'rules',
   'tilesList',
   'currentTile',

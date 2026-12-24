@@ -129,6 +129,7 @@ export class GameManager implements IGameState {
   gameIsStarted: boolean
   gameIsEnded: boolean
   finalScoringEnabled: boolean
+  farmersEnabled: boolean
   rules: GameRules
   tilesList: Tile[]
   currentTile: GridTile | null
@@ -193,6 +194,7 @@ export class GameManager implements IGameState {
     this.gameIsEnded = false
     this.rules = rulesFromOptions(params)
     this.finalScoringEnabled = params.finalScoringEnabled ?? false
+    this.farmersEnabled = params.farmersEnabled ?? true
     this.isPrivate = params.isPrivate ?? false
     this.tilesList = []
     this.currentTile = null
@@ -1034,11 +1036,14 @@ export class GameManager implements IGameState {
     this.availablePlacesTiles = []
     this.currentPlayer = null
     this.tilesList = []
-    // Поля считаются в конце партии всегда: это базовая механика, она не
-    // зависит от опции «финальный подсчёт». Важно сделать это до
+    // Крестьяне считаются в конце партии только если включена отдельная опция
+    // «Крестьяне» — иначе поля не дают очков (это базовая механика, которую
+    // можно отключить при конфигурировании новой игры). Важно сделать это до
     // finalizeScoring: он переносит незавершённые города в completedObjects,
     // а крестьяне получают очки только за города, завершённые в ходе партии.
-    scoreFields(this)
+    if (this.farmersEnabled) {
+      scoreFields(this)
+    }
     if (this.finalScoringEnabled) {
       // Дороги, города, монастыри и сады считаются в конце только когда
       // включена опция финального подсчёта.

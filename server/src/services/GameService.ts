@@ -921,6 +921,7 @@ export class GameService {
     const newGame = new GameManager({
       players: activePlayers,
       finalScoringEnabled: game.finalScoringEnabled,
+      farmersEnabled: game.farmersEnabled,
       ...expansionOptionsFromRules(game.rules),
     })
     newGame.id = gameId

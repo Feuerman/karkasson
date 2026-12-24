@@ -359,6 +359,9 @@ const messages: Record<Locale, Messages> = {
     lobby_final_scoring: 'Финальный подсчёт очков',
     lobby_final_scoring_description:
       'Если включить опцию, в конце партии очки начислятся за незавершённые дороги, города, монастыри и сады.',
+    lobby_farmers: 'Крестьяне',
+    lobby_farmers_description:
+      'Если включить опцию, в конце партии очки будут начисляться за поля с крестьянами. Отключите, если хотите убрать этот подсчёт.',
     lobby_expansions: 'Дополнения',
     expansion_inns: 'Таверны и соборы',
     expansion_river: 'Река',
@@ -389,6 +392,8 @@ const messages: Record<Locale, Messages> = {
     stats_you: 'Вы',
     stats_you_short: 'Вы',
     stats_game_points: 'Очки за партию',
+    stats_show_final_projection: 'Показать финальные очки (прогноз)',
+    stats_final_projection: 'Финально: {{score}}',
     stats_ordinary_in_supply: '{{count}} подданных в запасе',
     stats_big_in_supply: '{{count}} больших подданных в запасе',
     stats_abbot_in_supply: 'Аббат в запасе',
@@ -852,6 +857,9 @@ const messages: Record<Locale, Messages> = {
     lobby_final_scoring: 'Final scoring',
     lobby_final_scoring_description:
       'If enabled, points are awarded at the end of the game for incomplete roads, cities, monasteries, and gardens.',
+    lobby_farmers: 'Farmers',
+    lobby_farmers_description:
+      'If enabled, points are awarded at the end of the game for fields with farmers. Disable to remove this scoring.',
     lobby_expansions: 'Expansions',
     expansion_inns: 'Inns and Cathedrals',
     expansion_river: 'River',
@@ -880,6 +888,8 @@ const messages: Record<Locale, Messages> = {
     stats_you: 'You',
     stats_you_short: 'You',
     stats_game_points: 'Points for the game',
+    stats_show_final_projection: 'Show final scores (projection)',
+    stats_final_projection: 'Final (projection): {{score}}',
     stats_ordinary_in_supply: '{{count}} followers in supply',
     stats_big_in_supply: '{{count}} big followers in supply',
     stats_abbot_in_supply: 'Abbot in supply',

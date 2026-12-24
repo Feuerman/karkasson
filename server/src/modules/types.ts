@@ -303,6 +303,7 @@ export const DEFAULT_GAME_RULES: GameRules = {
  */
 export interface GameOptions {
   finalScoringEnabled?: boolean
+  farmersEnabled?: boolean
   innsAndCathedralsEnabled?: boolean
   riverEnabled?: boolean
   princessAndDragonEnabled?: boolean

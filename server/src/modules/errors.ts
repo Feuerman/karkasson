@@ -25,6 +25,7 @@ export const LobbyErrors = {
   SlotEditForbidden: 'Недостаточно прав для изменения этого слота',
   OnlyLobbyOwnerCanStart: 'Только создатель лобби может начать игру',
   InvalidFinalScoringOption: 'Некорректный параметр «Финальный подсчёт очков»',
+  InvalidFarmersOption: 'Некорректный параметр «Крестьяне»',
   InvalidInnsAndCathedralsOption:
     'Некорректный параметр дополнения «Таверны и соборы»',
   InvalidRiverOption: 'Некорректный параметр дополнения «Река»',
@@ -103,6 +104,7 @@ export const ERROR_MESSAGES_EN: Readonly<Record<string, string>> = {
   [LobbyErrors.OnlyLobbyOwnerCanStart]:
     'Only the lobby creator can start the game',
   [LobbyErrors.InvalidFinalScoringOption]: 'Invalid "Final scoring" option',
+  [LobbyErrors.InvalidFarmersOption]: 'Invalid "Farmers" option',
   [LobbyErrors.InvalidInnsAndCathedralsOption]:
     'Invalid "Inns and Cathedrals" expansion option',
   [LobbyErrors.InvalidRiverOption]: 'Invalid "River" expansion option',
