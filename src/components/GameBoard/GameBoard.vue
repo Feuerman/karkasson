@@ -237,7 +237,12 @@ import { errorMessage, notifyError, throttle } from '../../utils/common'
 import notificationService from '../../plugins/notification'
 import { boardCellTestId, TEST_IDS } from '../../data/testIds'
 import { rotateTile as rotateTileUtil, TILE_SIZE } from '../../utils/tiles'
-import { cellOfPoint, findTileElement, highlightCells } from '../../utils/board'
+import {
+  cellOfPoint,
+  findTileElement,
+  highlightCells,
+  scrollToTile,
+} from '../../utils/board'
 import { boardCellKey, buildAvailableCells } from '../../utils/availableCells'
 import { playerColorValue } from '../../utils/colors'
 import { t } from '../../utils/i18n'
@@ -262,7 +267,6 @@ const {
   zoomIn,
   zoomOut,
   resetZoom,
-  setZoom,
   onMouseDown,
   onClickCapture,
 } = useBoardPan()
@@ -721,17 +725,12 @@ const zoomToTile = ({ rowIndex, tileIndex }: BoardCell = {}) => {
   if (rowIndex === undefined || tileIndex === undefined) return
   const element = findTileElement(rowIndex, tileIndex)
   if (!element) return
-  // Центрируем только что выложенную клетку в окне просмотра, затем
-  // приближаем доску, удерживая клетку в центре.
+  // Центрируем клетку в окне просмотра, не приближая доску.
   element.scrollIntoView({
     behavior: 'auto',
     block: 'center',
     inline: 'center',
   })
-  const board = boardRef.value
-  if (!board) return
-  const rect = board.getBoundingClientRect()
-  setZoom(Math.max(zoom.value, ZOOM_FOCUS), rect.width / 2, rect.height / 2)
   highlightCells([{ rowIndex, tileIndex }], LAST_ACTION_DURATION_MS, false)
 }
 
@@ -835,8 +834,6 @@ const followerPreviewForCell = (rowIndex: number, tileIndex: number) => {
 }
 
 const LAST_ACTION_DURATION_MS = 3200
-/** Масштаб, до которого доска приближается при следовании за новым тайлом. */
-const ZOOM_FOCUS = 1.25
 const lastActionCell = ref<BoardCell>({})
 const lastActionColor = ref<string | null>(null)
 const lastActionVisible = ref(false)
@@ -994,6 +991,8 @@ const followServerPlacingPoint = (point?: BoardCell | null) => {
   zoomToTile(hoveredTile.value)
 }
 
+const dragonMoveScrollDone = ref(false)
+
 watch(
   gameBoard,
   (gameBoard, oldGameBoard) => {
@@ -1005,18 +1004,37 @@ watch(
     const isNewGame =
       gameBoard.id !== oldGameBoard?.id || !oldGameBoard?.gameIsStarted
 
-    if (isNewGame) {
+    const dragonMoveStarted =
+      Boolean(gameBoard.dragonMove) && !oldGameBoard?.dragonMove
+
+    if (isNewGame || dragonMoveStarted) {
       updateSelectedPlacingPoint.cancel()
       clearPlacementError()
-      if (gameBoard.dragonMove) setHoveredTile(gameBoard.dragonPosition)
-      if (hasPlacedPoint(gameBoard.placingPoint)) {
+      dragonMoveScrollDone.value = false
+      if (gameBoard.dragonMove) {
+        setHoveredTile(gameBoard.dragonPosition)
+        const dragonPosition = gameBoard.dragonPosition
+        if (hasPlacedPoint(dragonPosition)) {
+          dragonMoveScrollDone.value = true
+          scrollToTile(dragonPosition.rowIndex, dragonPosition.tileIndex)
+        }
+      } else if (hasPlacedPoint(gameBoard.placingPoint)) {
         setHoveredTile(gameBoard.placingPoint)
       }
       syncLocalTile(gameBoard.currentTile)
       return
     }
 
-    if (gameBoard.dragonMove) setHoveredTile(gameBoard.dragonPosition)
+    if (gameBoard.dragonMove) {
+      setHoveredTile(gameBoard.dragonPosition)
+      const dragonPosition = gameBoard.dragonPosition
+      if (!dragonMoveScrollDone.value && hasPlacedPoint(dragonPosition)) {
+        dragonMoveScrollDone.value = true
+        scrollToTile(dragonPosition.rowIndex, dragonPosition.tileIndex)
+      }
+      syncLocalTileIfDiffers(gameBoard.currentTile)
+      return
+    }
 
     if (!gameBoard.isMyTurn) {
       clearPlacementError()
